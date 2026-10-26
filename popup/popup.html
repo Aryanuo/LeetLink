@@ -17,17 +17,58 @@
       <span class="status">MANUAL</span>
     </header>
 
-    <section id="emptyState" class="panel hidden">
-      <h2>No pending submission</h2>
-      <p>Submit a solution on LeetCode and wait for the result.</p>
+    <!-- GitHub connection -->
+    <section id="githubPanel" class="panel">
+      <p class="label">GITHUB ACCOUNT</p>
+
+      <p id="githubStatus" role="status">
+        GitHub is not connected.
+      </p>
+
+      <p id="githubUser" class="muted hidden"></p>
+
+      <button id="connectButton" type="button">
+        Connect GitHub
+      </button>
+
+      <div id="repoPanel" class="hidden">
+        <label for="repoSelect">Destination repository</label>
+
+        <select id="repoSelect">
+          <option value="">Select a repository</option>
+        </select>
+
+        <button
+          id="refreshReposButton"
+          type="button"
+          class="secondary"
+        >
+          Refresh repositories
+        </button>
+      </div>
     </section>
 
+    <!-- No detected solution -->
+    <section id="emptyState" class="panel hidden">
+      <h2>No pending submission</h2>
+      <p>
+        Submit a solution on LeetCode and wait for the Accepted result.
+      </p>
+    </section>
+
+    <!-- Review detected solution -->
     <section id="reviewPanel" class="hidden">
       <div class="panel">
         <p class="label">DETECTED PROBLEM</p>
         <h2 id="problemTitle"></h2>
         <p id="problemSlug" class="muted"></p>
-        <a id="problemLink" target="_blank" rel="noreferrer">
+
+        <a
+          id="problemLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Open on LeetCode ↗
         </a>
       </div>
@@ -36,27 +77,30 @@
       <textarea
         id="code"
         spellcheck="false"
-        placeholder="Paste the accepted C++ solution here for now..."
+        placeholder="Review or edit your accepted C++ solution..."
       ></textarea>
 
       <label for="filePath">GitHub file path</label>
       <input
         id="filePath"
+        type="text"
         value="Easy/0000-problem-name.cpp"
+        placeholder="Easy/problem-name.cpp"
       />
 
       <p id="message" role="status"></p>
 
-      <button id="saveButton" class="secondary">
+      <button id="saveButton" type="button" class="secondary">
         Save preview
       </button>
 
-      <button id="pushButton" disabled>
+      <button id="pushButton" type="button" disabled>
         Confirm and Push
       </button>
 
       <p class="footnote">
-        Nothing is uploaded until you explicitly confirm.
+        Review your code and destination before pushing. Nothing is
+        uploaded until you explicitly confirm.
       </p>
     </section>
   </main>

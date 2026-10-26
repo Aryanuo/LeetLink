@@ -2,12 +2,15 @@
 {
   "manifest_version": 3,
   "name": "LeetCode GitHub Sync",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Review accepted LeetCode solutions before pushing them to GitHub.",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "host_permissions": [
     "https://leetcode.com/*",
-    "https://api.github.com/*"
+    "https://api.github.com/*",
+    "https://leetcode-sync-api.leetlink.workers.dev/*"
   ],
   "background": {
     "service_worker": "background/service-worker.js"
