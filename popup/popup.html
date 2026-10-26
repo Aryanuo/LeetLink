@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeetCode GitHub Sync</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>LeetCode Sync</h1>
+        <p>Review first. Push when ready.</p>
+      </div>
+      <span class="status">MANUAL</span>
+    </header>
+
+    <section id="emptyState" class="panel hidden">
+      <h2>No pending submission</h2>
+      <p>Submit a solution on LeetCode and wait for the result.</p>
+    </section>
+
+    <section id="reviewPanel" class="hidden">
+      <div class="panel">
+        <p class="label">DETECTED PROBLEM</p>
+        <h2 id="problemTitle"></h2>
+        <p id="problemSlug" class="muted"></p>
+        <a id="problemLink" target="_blank" rel="noreferrer">
+          Open on LeetCode ↗
+        </a>
+      </div>
+
+      <label for="code">C++ solution</label>
+      <textarea
+        id="code"
+        spellcheck="false"
+        placeholder="Paste the accepted C++ solution here for now..."
+      ></textarea>
+
+      <label for="filePath">GitHub file path</label>
+      <input
+        id="filePath"
+        value="Easy/0000-problem-name.cpp"
+      />
+
+      <p id="message" role="status"></p>
+
+      <button id="saveButton" class="secondary">
+        Save preview
+      </button>
+
+      <button id="pushButton" disabled>
+        Confirm and Push
+      </button>
+
+      <p class="footnote">
+        Nothing is uploaded until you explicitly confirm.
+      </p>
+    </section>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
