@@ -1,110 +1,129 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LeetCode GitHub Sync</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeetLink</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <main>
-    <header>
-      <div>
-        <h1>LeetCode Sync</h1>
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand-mark" aria-hidden="true">LL</div>
+      <div class="brand-copy">
+        <h1>LeetLink</h1>
         <p>Review first. Push when ready.</p>
       </div>
-      <span class="status">MANUAL</span>
+      <span class="mode-pill">MANUAL</span>
     </header>
 
-    <!-- GitHub connection -->
-    <section id="githubPanel" class="panel">
-      <p class="label">GITHUB ACCOUNT</p>
+    <section id="githubPanel" class="panel github-panel" aria-labelledby="githubHeading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ACCOUNT</p>
+          <h2 id="githubHeading">GitHub</h2>
+        </div>
+        <span id="connectionDot" class="connection-dot" aria-hidden="true"></span>
+      </div>
+      <p id="githubStatus" class="status-message" role="status" aria-live="polite">Checking connection...</p>
+      <p id="githubUser" class="github-user hidden"></p>
+      <div class="button-row">
+        <button id="connectButton" type="button" class="button button-primary">Connect GitHub</button>
+        <button id="disconnectButton" type="button" class="button button-subtle hidden">Disconnect</button>
+      </div>
 
-      <p id="githubStatus" role="status">
-        GitHub is not connected.
-      </p>
-
-      <p id="githubUser" class="muted hidden"></p>
-
-      <button id="connectButton" type="button">
-        Connect GitHub
-      </button>
-
-      <div id="repoPanel" class="hidden">
+      <div id="repoPanel" class="repo-panel hidden">
         <label for="repoSelect">Destination repository</label>
-
         <select id="repoSelect">
           <option value="">Select a repository</option>
         </select>
-
-        <button
-          id="refreshReposButton"
-          type="button"
-          class="secondary"
-        >
-          Refresh repositories
-        </button>
+        <button id="refreshReposButton" type="button" class="button button-secondary button-full">Refresh repositories</button>
       </div>
     </section>
 
-    <!-- No detected solution -->
-    <section id="emptyState" class="panel hidden">
-      <h2>No pending submission</h2>
-      <p>
-        Submit a solution on LeetCode and wait for the Accepted result.
-      </p>
+    <section id="emptyState" class="panel empty-state" aria-labelledby="emptyTitle">
+      <div class="empty-icon" aria-hidden="true">&lt;/&gt;</div>
+      <h2 id="emptyTitle">No pending submission</h2>
+      <p>Submit a solution on LeetCode and wait for the Accepted result. Your detected solution will appear here for review.</p>
     </section>
 
-    <!-- Review detected solution -->
-    <section id="reviewPanel" class="hidden">
-      <div class="panel">
-        <p class="label">DETECTED PROBLEM</p>
-        <h2 id="problemTitle"></h2>
-        <p id="problemSlug" class="muted"></p>
-
-        <a
-          id="problemLink"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Open on LeetCode ↗
-        </a>
+    <section id="reviewPanel" class="review-panel hidden" aria-labelledby="problemTitle">
+      <div class="panel problem-panel">
+        <p class="eyebrow">DETECTED PROBLEM</p>
+        <h2 id="problemTitle">Problem title</h2>
+        <p id="problemSlug" class="muted slug-text"></p>
+        <a id="problemLink" class="text-link" href="#" target="_blank" rel="noopener noreferrer">Open on LeetCode ↗</a>
+        <div class="detected-meta">
+          <span id="languageBadge" class="language-badge">Language unknown</span>
+          <span id="languageSource" class="muted small-text"></span>
+        </div>
       </div>
 
-      <label for="code">C++ solution</label>
-      <textarea
-        id="code"
-        spellcheck="false"
-        placeholder="Review or edit your accepted C++ solution..."
-      ></textarea>
+      <div class="field-group">
+        <label for="languageSelect">Solution language</label>
+        <select id="languageSelect">
+          <option value="unknown">Choose language...</option>
+          <option value="cpp">C++</option>
+          <option value="python3">Python3</option>
+          <option value="java">Java</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="c">C</option>
+          <option value="csharp">C#</option>
+          <option value="golang">Go</option>
+          <option value="rust">Rust</option>
+          <option value="kotlin">Kotlin</option>
+          <option value="swift">Swift</option>
+          <option value="php">PHP</option>
+          <option value="ruby">Ruby</option>
+          <option value="scala">Scala</option>
+          <option value="dart">Dart</option>
+          <option value="mysql">SQL / MySQL</option>
+          <option value="other">Other</option>
+        </select>
+        <p class="field-hint">Check the language before publishing. LeetLink may infer it if the editor label is unavailable.</p>
+      </div>
 
-      <label for="filePath">GitHub file path</label>
-      <input
-        id="filePath"
-        type="text"
-        value="Easy/0000-problem-name.cpp"
-        placeholder="Easy/problem-name.cpp"
-      />
+      <div class="field-group">
+        <div class="field-label-row">
+          <label for="code">Solution code</label>
+          <span id="codeCharacterCount" class="muted small-text">0 characters</span>
+        </div>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Your detected solution appears here..."></textarea>
+      </div>
 
-      <p id="message" role="status"></p>
+      <div class="field-group">
+        <label for="filePath">GitHub file path</label>
+        <input id="filePath" type="text" spellcheck="false" autocomplete="off" placeholder="Easy/two-sum.cpp" />
+        <p class="field-hint">Relative path inside the selected repository.</p>
+      </div>
 
-      <button id="saveButton" type="button" class="secondary">
-        Save preview
-      </button>
+      <div id="fileStatus" class="file-status hidden" role="status" aria-live="polite"></div>
+      <div id="overwriteWarning" class="overwrite-warning hidden" role="alert">
+        <div class="warning-title"><span aria-hidden="true">!</span> This file already exists</div>
+        <p id="overwriteWarningText">Pushing will update the existing file on the repository's default branch.</p>
+        <a id="existingFileLink" class="text-link" href="#" target="_blank" rel="noopener noreferrer">View current file ↗</a>
+        <label class="overwrite-check" for="overwriteCheckbox">
+          <input id="overwriteCheckbox" type="checkbox" />
+          I understand this will replace the existing file contents.
+        </label>
+      </div>
 
-      <button id="pushButton" type="button" disabled>
-        Confirm and Push
-      </button>
+      <p id="message" class="action-message" role="status" aria-live="polite">Review the code before saving or pushing.</p>
 
-      <p class="footnote">
-        Review your code and destination before pushing. Nothing is
-        uploaded until you explicitly confirm.
-      </p>
+      <div class="button-stack">
+        <button id="saveButton" type="button" class="button button-secondary button-full">Save preview</button>
+        <button id="pushButton" type="button" class="button button-primary button-full" disabled>Confirm and Push</button>
+      </div>
+      <p class="privacy-footnote">Nothing is uploaded until you explicitly confirm. Existing files require an additional overwrite confirmation.</p>
     </section>
+
+    <footer class="app-footer">
+      <a href="../onboarding/onboarding.html" target="_blank" rel="noopener noreferrer">Help & setup</a>
+      <span aria-hidden="true">·</span>
+      <a href="../privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
+    </footer>
   </main>
-
   <script src="popup.js"></script>
 </body>
 </html>
