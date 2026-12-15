@@ -1,3 +1,4 @@
+
 const API_BASE = "https://leetcode-sync-api.leetlink.workers.dev";
 
 const emptyState = document.getElementById("emptyState");
@@ -67,11 +68,19 @@ function setHidden(element, hidden) {
 }
 
 async function apiRequest(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const protectedPath =
+    path.startsWith("/install/status") ||
+    path.startsWith("/install/revoke") ||
+    path.startsWith("/github/");
+
+  if (protectedPath && githubConfig?.sessionId) {
+    headers.Authorization = `Bearer ${githubConfig.sessionId}`;
+  }
+
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
-    headers: {
-      ...(options.headers || {})
-    },
+    headers,
     cache: "no-store"
   });
 
@@ -275,9 +284,7 @@ async function loadRepositories() {
   githubStatus.textContent = "Loading repositories...";
 
   try {
-    const data = await apiRequest(
-      `/github/repos?sessionId=${encodeURIComponent(githubConfig.sessionId)}`
-    );
+    const data = await apiRequest("/github/repos");
     repositories = Array.isArray(data.repos) ? data.repos : [];
 
     const before = selectedRepo;
@@ -317,114 +324,56 @@ async function checkGithubConnection() {
   if (!githubConfig?.sessionId) {
     githubConfig = null;
     updateGithubView();
-    githubStatus.textContent = "GitHub is not connected.";
+    githubStatus.textContent = "GitHub is not connected. Click Connect GitHub to install LeetLink.";
     clearFileStatus();
     return;
   }
 
-  githubStatus.textContent = "Checking GitHub connection...";
+  githubStatus.textContent = "Checking GitHub installation...";
   try {
-    const status = await apiRequest(
-      `/oauth/status?sessionId=${encodeURIComponent(githubConfig.sessionId)}`
-    );
-
-    if (status.connected) {
-      const previousSessionId = githubConfig.previousSessionId;
-      const currentSessionId = githubConfig.sessionId;
-      githubConfig = {
-        sessionId: currentSessionId,
-        connected: true,
-        user: status.user || null
-      };
-      await chrome.storage.local.set({ githubConfig });
+    const status = await apiRequest("/install/status");
+    if (!status.connected) {
+      githubConfig = null;
+      selectedRepo = "";
+      await chrome.storage.local.remove(["githubConfig", "selectedRepo"]);
       updateGithubView();
-
-      // After a reconnect succeeds, revoke the older server session rather
-      // than leaving an unused token alive until its seven-day expiry.
-      if (previousSessionId && previousSessionId !== currentSessionId) {
-        try {
-          await apiRequest("/oauth/revoke", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ sessionId: previousSessionId })
-          });
-        } catch (error) {
-          console.warn("[LeetLink] Previous session cleanup needs review:", error.message);
-        }
-      }
-
-      await loadRepositories();
-      return;
-    }
-
-    const authAge = Date.now() - Number(githubConfig.authStartedAt || 0);
-    if (githubConfig.authStartedAt && authAge < 10 * 60 * 1000) {
-      // A missing session is normal while the GitHub authorization tab is open.
-      // Keep the pending session ID so the OAuth callback can finish the flow.
-      githubConfig = { ...githubConfig, connected: false };
-      updateGithubView();
-      githubStatus.textContent = "Authorization is still pending. Finish the GitHub tab, then reopen or refresh this popup.";
+      githubStatus.textContent = "LeetLink is no longer installed or its session expired. Connect GitHub again.";
       clearFileStatus();
       return;
     }
 
-    if (githubConfig.previousSessionId) {
-      const previousSessionId = githubConfig.previousSessionId;
-      const previousStatus = await apiRequest(
-        `/oauth/status?sessionId=${encodeURIComponent(previousSessionId)}`
-      ).catch(() => ({ connected: false }));
-      if (previousStatus.connected) {
-        githubConfig = {
-          sessionId: previousSessionId,
-          connected: true,
-          user: previousStatus.user || null
-        };
-        await chrome.storage.local.set({ githubConfig });
-        updateGithubView();
-        githubStatus.textContent = "Reconnect did not finish. Your previous GitHub session is still active.";
-        await loadRepositories();
-        return;
-      }
-    }
-
-    githubConfig = null;
-    selectedRepo = "";
-    await chrome.storage.local.remove(["githubConfig", "selectedRepo"]);
+    githubConfig = {
+      ...githubConfig,
+      connected: true,
+      user: status.account || status.user || githubConfig.user,
+      authMethod: "github-app-installation"
+    };
+    await chrome.storage.local.set({ githubConfig });
     updateGithubView();
-    githubStatus.textContent = "Session expired or revoked. Connect GitHub again.";
-    clearFileStatus();
+    await loadRepositories();
   } catch (error) {
-    console.error("[LeetLink] Connection check failed:", error);
+    console.error("[LeetLink] Installation check failed:", error);
     updateGithubView();
-    githubStatus.textContent = `Could not check GitHub: ${error.message}`;
+    githubStatus.textContent = `Could not check GitHub installation: ${error.message}`;
   }
 }
 
 async function disconnectGithub(showConfirmation = true) {
   if (!githubConfig?.sessionId) return;
   if (showConfirmation && !window.confirm(
-    "Disconnect GitHub from LeetLink? The saved Worker session will be removed and the GitHub token will be revoked when GitHub allows it."
+    "Disconnect LeetLink from this browser? This removes the LeetLink server session. The GitHub App remains installed until you uninstall it from GitHub Settings → Applications."
   )) return;
 
   disconnectButton.disabled = true;
-  githubStatus.textContent = "Disconnecting GitHub...";
-  const idsToRevoke = [...new Set([githubConfig.sessionId, githubConfig.previousSessionId].filter(Boolean))];
-  let revokeWarning = "";
-
-  for (const sessionId of idsToRevoke) {
-    try {
-      const response = await apiRequest("/oauth/revoke", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId })
-      });
-      if (response.githubRevoked === false) {
-        revokeWarning = " GitHub could not confirm token revocation. Check GitHub Settings → Applications.";
-      }
-    } catch (error) {
-      console.error("[LeetLink] Disconnect failed:", error);
-      revokeWarning = ` Server-side revocation could not be confirmed (${error.message}). Revoke LeetLink from GitHub Settings → Applications.`;
-    }
+  githubStatus.textContent = "Disconnecting LeetLink...";
+  let warning = "";
+  try {
+    await apiRequest("/install/revoke", {
+      method: "POST"
+    });
+  } catch (error) {
+    console.error("[LeetLink] Server session revocation failed:", error);
+    warning = ` Server-side session removal could not be confirmed: ${error.message}.`;
   }
 
   githubConfig = null;
@@ -434,48 +383,38 @@ async function disconnectGithub(showConfirmation = true) {
   updateGithubView();
   repoSelect.replaceChildren(new Option("Select a repository", ""));
   clearFileStatus();
-  githubStatus.textContent = `GitHub disconnected.${revokeWarning}`;
+  githubStatus.textContent = `LeetLink disconnected.${warning} To revoke repository access too, uninstall LeetLink from GitHub Settings → Applications → Installed GitHub Apps.`;
   disconnectButton.disabled = false;
 }
 
 async function startGithubLogin() {
   if (isConnected()) {
     const proceed = window.confirm(
-      "Reconnect GitHub? Your current LeetLink session will remain available until a new connection is completed."
+      "Install or reconfigure LeetLink on another GitHub account or organization? Your current connection will remain until the new installation is completed."
     );
     if (!proceed) return;
   }
 
   connectButton.disabled = true;
-  githubStatus.textContent = "Starting GitHub authorization...";
+  githubStatus.textContent = "Opening GitHub installation...";
   try {
-    const result = await apiRequest("/oauth/start");
-    if (!result.authUrl || !result.sessionId) {
-      throw new Error("The Worker did not return the sign-in URL and session.");
+    const result = await chrome.runtime.sendMessage({
+      type: "GITHUB_INSTALL_FLOW"
+    });
+
+    if (!result?.ok) {
+      throw new Error(result?.error || "GitHub installation did not complete.");
     }
 
-    // The random session identifier is stored locally by this extension only.
-    // The GitHub access token is never returned to the browser extension.
-    const previousConfig = githubConfig;
-    githubConfig = {
-      sessionId: result.sessionId,
-      connected: false,
-      user: null,
-      authStartedAt: Date.now(),
-      previousSessionId: previousConfig?.connected ? previousConfig.sessionId : previousConfig?.previousSessionId || null
-    };
-    await chrome.storage.local.set({ githubConfig });
-    try {
-      await chrome.tabs.create({ url: result.authUrl });
-      githubStatus.textContent = "Complete authorization in the new tab, then reopen LeetLink.";
-    } catch (tabError) {
-      githubConfig = previousConfig;
-      await chrome.storage.local.set({ githubConfig: previousConfig });
-      throw tabError;
-    }
+    const saved = await chrome.storage.local.get(["githubConfig"]);
+    githubConfig = saved.githubConfig || null;
+    selectedRepo = "";
+    updateGithubView();
+    githubStatus.textContent = `Connected to ${result.account?.login || "GitHub"}. Loading repositories...`;
+    await loadRepositories();
   } catch (error) {
-    console.error("[LeetLink] GitHub sign-in failed:", error);
-    githubStatus.textContent = `Could not start GitHub sign-in: ${error.message}`;
+    console.error("[LeetLink] GitHub installation failed:", error);
+    githubStatus.textContent = `Could not connect GitHub: ${error.message}`;
   } finally {
     connectButton.disabled = false;
     updatePushButton();
@@ -553,7 +492,6 @@ async function checkTargetFile(sequence = null) {
 
   try {
     const params = new URLSearchParams({
-      sessionId: githubConfig.sessionId,
       repo,
       filePath: path,
       language: languageSelect.value
@@ -619,7 +557,6 @@ async function pushToGithub() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        sessionId: githubConfig.sessionId,
         repo: selectedRepo,
         filePath,
         language: languageSelect.value,
@@ -723,6 +660,4 @@ async function init() {
 }
 
 init();
-
-
 
