@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeetLink Privacy Policy</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d0f14;--panel:#151821;--line:#2d3343;--text:#f4f5fb;--muted:#a4abc0;--accent:#a5b4fc}
+    *{box-sizing:border-box}body{margin:0;padding:28px;background:var(--bg);color:var(--text);font:15px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:820px;margin:0 auto}.brand{color:var(--accent);font-weight:800;text-decoration:none}h1{font-size:36px;line-height:1.2;letter-spacing:-1px;margin:26px 0 8px}h2{font-size:20px;margin:28px 0 8px}p,li{color:#c3c8d7}a{color:var(--accent)}.meta{color:#8790a8;font-size:13px}.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px;margin-top:22px}code{color:#dbe2ff;background:#22283a;padding:2px 5px;border-radius:4px}footer{border-top:1px solid var(--line);margin-top:34px;padding-top:18px;color:#838ba1;font-size:12px}
+  </style>
+</head>
+<body><main class="wrap">
+  <a class="brand" href="onboarding/onboarding.html">← LeetLink</a>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Last updated: October 26, 2026</p>
+  <div class="card"><strong>In brief:</strong> LeetLink detects the visible code for an accepted LeetCode submission, keeps the review preview in your browser extension, and sends code to the GitHub repository you select only after you confirm a push. The GitHub access token is stored by the LeetLink Cloudflare Worker, not in the extension's source code.</div>
+
+  <h2>Information processed</h2>
+  <ul>
+    <li><strong>Problem details and source code:</strong> the problem title, URL/slug, selected or inferred language, and visible editor text are saved in the extension's local Chrome storage so you can review them. The detector does not guarantee that the visible editor text exactly matches the historical accepted submission snapshot.</li>
+    <li><strong>GitHub account information:</strong> after you authorize GitHub, the Worker processes your GitHub username and access token to list repositories and publish files.</li>
+    <li><strong>Session information:</strong> the extension stores a random session identifier locally. The Worker stores a hashed form of that identifier as a KV key and keeps the associated GitHub token and minimal account display data for up to seven days, unless the session is revoked earlier or the record is removed.</li>
+    <li><strong>Abuse prevention:</strong> the Worker uses Cloudflare rate limiting. Pre-authorization rate limits may use the source IP value supplied by Cloudflare. Cloudflare may process request metadata as part of providing its service.</li>
+  </ul>
+
+  <h2>How information is used</h2>
+  <ul>
+    <li>To detect and show an accepted solution for manual review.</li>
+    <li>To connect your GitHub account and list repositories available to that account.</li>
+    <li>To create or update the specific file and branch shown in the confirmation flow, when you explicitly confirm publishing.</li>
+    <li>To rate-limit excessive requests and protect the service from abuse.</li>
+  </ul>
+
+  <h2>Where information goes</h2>
+  <p>When you authorize GitHub, authentication requests are handled by GitHub and the LeetLink Worker. The Worker uses Cloudflare Workers and KV to maintain short-lived OAuth state and sessions. When you confirm a push, your reviewed code and commit message are sent to GitHub through its API. GitHub's own policies and retention practices apply to data stored in your repositories and commit history.</p>
+
+  <h2>What is not intended</h2>
+  <p>LeetLink is not designed to sell personal data, serve ads, or collect analytics for advertising. It does not require a GitHub personal access token to be pasted into the extension. Do not put passwords, access tokens, or other secrets into solution code or commit messages.</p>
+
+  <h2>Retention and disconnection</h2>
+  <p>The pending solution preview remains in Chrome extension storage until it is replaced or you remove the extension's stored data. The Worker session expires after seven days without a token refresh. When GitHub issues expiring credentials, access tokens last eight hours and refresh tokens are typically valid for six months; a refreshed session may continue while it remains active. Use <strong>Disconnect</strong> in the popup to request server-session removal and GitHub token revocation. If GitHub revocation cannot be confirmed, review your authorized apps or GitHub Apps under GitHub Settings and revoke LeetLink there. GitHub commits are not deleted when you disconnect.</p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>Review and edit code before pushing.</li>
+    <li>Choose the destination repository and path.</li>
+    <li>Cancel any push confirmation.</li>
+    <li>Disconnect from the extension or revoke the app through GitHub settings.</li>
+    <li>Remove the extension or clear its stored data to delete the local pending preview.</li>
+  </ul>
+
+  <h2>Security and limitations</h2>
+  <p>The Worker keeps GitHub credentials server-side and never intentionally returns the GitHub access token to the extension. Rate limits are approximate Cloudflare controls, not a strict global quota. Before public distribution, the maintainer should keep the Worker dependencies/configuration current, monitor abuse and failures, verify OAuth/App permissions, and provide a monitored security contact.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>This policy may be updated as LeetLink changes. The published policy should be hosted at a stable public URL, and the extension listing should link to that URL.</p>
+
+  <h2>Contact</h2>
+  <p>Before public release, replace this section with a contact method monitored by the project maintainer, ideally a project support email or a GitHub repository issue URL.</p>
+  <footer>This policy is a project template and should be reviewed by the maintainer before public release. It is not legal advice.</footer>
+</main></body>
+</html>
