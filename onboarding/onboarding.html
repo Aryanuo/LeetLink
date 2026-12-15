@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Welcome to LeetLink</title>
+  <link rel="stylesheet" href="onboarding.css" />
+</head>
+<body>
+  <main class="page-shell">
+    <nav class="topbar">
+      <a class="brand" href="#top" aria-label="LeetLink home"><span class="brand-icon">LL</span><span>LeetLink</span></a>
+      <a class="nav-link" href="../privacy.html">Privacy</a>
+    </nav>
+
+    <section id="top" class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR SOLUTIONS, YOUR REPOSITORY</p>
+        <h1>Accepted on LeetCode.<br /><span>Reviewed by you.</span></h1>
+        <p class="hero-description">LeetLink helps you review an accepted solution and publish it to a GitHub repository you choose. Nothing is committed until you confirm the push.</p>
+        <div class="hero-actions">
+          <button id="connectButton" class="button primary" type="button">Connect GitHub</button>
+          <button id="checkButton" class="button secondary" type="button">Check connection</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">Connect your GitHub account to get started.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="window-card">
+          <div class="window-toolbar"><i></i><i></i><i></i><span>review.cpp</span></div>
+          <div class="code-line"><b>01</b><span class="code-blue">class</span> <span class="code-green">Solution</span> {</div>
+          <div class="code-line"><b>02</b>&nbsp;&nbsp;<span class="code-purple">public:</span></div>
+          <div class="code-line"><b>03</b>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-blue">int</span> solve() {</div>
+          <div class="code-line"><b>04</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-purple">return</span> answer;</div>
+          <div class="code-line"><b>05</b>&nbsp;&nbsp;&nbsp;&nbsp;}</div>
+          <div class="code-line"><b>06</b>}</div>
+          <div class="commit-stamp"><span>✓</span><div><strong>Manual review</strong><small>Commit only when ready</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section">
+      <div class="section-intro"><p class="eyebrow">GETTING STARTED</p><h2>Three steps. You stay in control.</h2></div>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><h3>Solve on LeetCode</h3><p>Open a problem, submit your code, and wait until the result is Accepted.</p></article>
+        <article class="step-card"><span class="step-number">02</span><h3>Review the preview</h3><p>Check the detected language and code. Choose a repository and file path, then inspect any overwrite warning.</p></article>
+        <article class="step-card"><span class="step-number">03</span><h3>Confirm the push</h3><p>LeetLink creates or updates the chosen file only after you confirm the destination and commit.</p></article>
+      </div>
+    </section>
+
+    <section class="privacy-strip">
+      <div class="privacy-symbol">⌁</div>
+      <div><h2>Built around manual control</h2><p>Your GitHub access token stays on the Cloudflare Worker, not in extension source code. The extension stores the pending preview locally and sends solution code to GitHub only when you confirm a push.</p><a href="../privacy.html">Read the privacy policy ↗</a></div>
+    </section>
+
+    <footer><span>LeetLink · Open source project</span><span>Review first. Push when ready.</span></footer>
+  </main>
+  <script src="onboarding.js"></script>
+</body>
+</html>
