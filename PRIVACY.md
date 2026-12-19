@@ -1,36 +1,42 @@
 # LeetLink Privacy Policy
 
-**Last updated:** October 26, 2026
+**Last updated:** December 15, 2026
 
 ## Summary
 
-LeetLink detects visible editor code after an accepted LeetCode result, stores a pending preview locally in Chrome extension storage, and sends code to the GitHub repository you select only after you confirm a push. The GitHub access token stays on the LeetLink Cloudflare Worker and is not embedded in the extension source code.
+LeetLink detects your visible editor code after an accepted LeetCode submission, stores a pending preview locally in Chrome extension storage, and sends code to the GitHub repository you select only after you explicitly confirm a push. GitHub OAuth tokens and GitHub App credentials stay on the LeetLink Cloudflare Worker and are never embedded in the extension source code.
 
 ## Information processed
 
-- **Problem details and code:** problem title, URL/slug, selected or inferred language, and visible editor text are saved locally for review. The visible editor text may not be identical to the historical accepted submission snapshot.
-- **GitHub account data:** the Worker processes your GitHub username and access token to list repositories and publish a file after confirmation.
-- **Session data:** the extension stores a random session identifier. The Worker stores a hashed form of the identifier as a KV key and keeps the associated access token, optional refresh token, and minimal account display data in a session that expires after seven days without a refresh. When GitHub issues expiring tokens, the access token expires after eight hours and the refresh token is typically valid for six months; the Worker rotates tokens when needed, and revocation removes the session sooner.
-- **Abuse prevention:** Cloudflare rate limiting is used. Pre-authorization rate limiting may use the source IP value supplied by Cloudflare. Cloudflare may process request metadata to provide its service.
+- **Problem details and code:** Problem title, URL/slug, difficulty-based default path, selected or inferred language, and visible Monaco editor code are saved locally in `chrome.storage.local` for review. Because the extension reads the visible editor at detection time, the snapshot may differ if you edit the code afterward.
+- **GitHub account and installation data:** When you install and authorize the LeetLink GitHub App, the Worker verifies your GitHub App installation ID and processes your GitHub user profile (`login`, `id`, `name`, `avatar_url`, `html_url`) along with a user-to-server OAuth access token (and optional refresh token) to list repositories granted to the installation, check destination paths, and commit files under your GitHub account after confirmation.
+- **Session data:** The extension stores a random 256-bit session identifier locally. The Worker stores a SHA-256 hash of that identifier as the Cloudflare KV key and retains the linked installation ID, minimal user display profile, and OAuth tokens for up to **30 days** without a refresh (or until disconnected/revoked). When GitHub issues expiring user tokens, access tokens expire after 8 hours and refresh tokens are typically valid for 6 months; the Worker refreshes active sessions automatically when needed.
+- **Abuse prevention:** Cloudflare rate limiting is enforced on authentication, API, and push endpoints. Rate limiting uses the source IP supplied by Cloudflare (`CF-Connecting-IP`) and, when authenticated, the session identifier. Cloudflare may process request metadata as part of operating the Workers platform.
 
 ## How data is used
 
-Data is used to display a review preview, connect GitHub, list accessible repositories, and create or update the destination file after an explicit confirmation. The Worker also uses request throttling to reduce abuse.
+Data is used solely to:
+- Display your accepted LeetCode solution in the extension popup for manual review.
+- Authenticate your GitHub App installation and list repositories you granted LeetLink access to.
+- Check whether the target file already exists on the repository's default branch.
+- Create or update the chosen file under your GitHub account when you confirm a push.
+- Throttle excessive requests and protect the Worker from abuse.
 
 ## Data destinations
 
-Authentication is handled by GitHub and the LeetLink Worker. Session state is stored using Cloudflare Workers and KV. When you confirm a push, the reviewed code and commit message are sent to GitHub through the GitHub API. GitHub's own policies and retention rules apply to commits and repository contents.
+Authentication and repository requests are routed through the LeetLink Cloudflare Worker (`leetcode-sync-api.leetlink.workers.dev`) and stored in Cloudflare KV for session management. When you confirm a push, the reviewed code, file path, and commit message are sent to GitHub via the GitHub REST API. GitHub's own privacy policy and retention rules govern commits and files stored in your repositories.
 
 ## Retention and controls
 
-The preview remains in Chrome extension storage until replaced or removed. Worker sessions expire after seven days without a token refresh. When expiring tokens are issued, GitHub access tokens last eight hours and refresh tokens are typically valid for six months; refreshed credentials may renew the session while it is active. Use **Disconnect** to request session deletion and GitHub token revocation. If GitHub revocation cannot be confirmed, revoke LeetLink under GitHub Settings. Disconnecting does not delete existing GitHub commits.
+- Pending previews remain in `chrome.storage.local` until replaced by a newer submission or cleared by removing the extension or clearing extension storage.
+- Worker sessions expire after 30 days without a refresh (with 8-hour access tokens and 6-month refresh tokens when expiring tokens are enabled).
+- Clicking **Disconnect** in the popup deletes the Worker KV session and requests revocation of the GitHub user OAuth access token (`DELETE /applications/{client_id}/token`). Existing GitHub commits are not deleted.
+- To remove repository access completely, uninstall the **leetlinks** GitHub App under **GitHub Settings → Applications → Installed GitHub Apps**.
 
 ## No sale or advertising
 
-LeetLink is not designed to sell personal data, serve advertisements, or collect analytics for advertising. Never place passwords, tokens, or other secrets in solution code or commit messages.
+LeetLink does not sell personal data, serve advertisements, or collect advertising/behavioral analytics. Never place passwords, API keys, or other secrets inside solution code or commit messages.
 
-## Security and release contact
+## Contact
 
-The Worker keeps GitHub tokens server-side. Cloudflare's built-in rate limiting is approximate, not a strict global quota. Before release, the maintainer should provide a monitored security/support contact and host this policy at a stable public URL. Replace the contact placeholder with the project support email or a GitHub repository issue URL.
-
-This is a project template, not legal advice. Review it against the actual deployed service before publishing.
+For questions, bug reports, or privacy requests, please open an issue on the [LeetLink GitHub repository](https://github.com/Aryanuo/LeetLink/issues).
